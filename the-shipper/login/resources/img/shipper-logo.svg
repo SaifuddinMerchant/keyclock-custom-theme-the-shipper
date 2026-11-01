@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="The Shipper shipping box logo">
+  <rect width="100" height="100" rx="22" fill="#10243a"/>
+  <path d="M19 34 50 18l31 16v32L50 83 19 66Z" fill="#087bb6" stroke="#e5f7ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M19 34 50 51 81 34 M50 51v32" fill="none" stroke="#e5f7ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="m35 26 30 17v12" fill="none" stroke="#67d5f5" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M29 62h11m-8 6h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

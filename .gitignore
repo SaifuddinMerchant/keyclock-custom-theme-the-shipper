@@ -1,0 +1,6 @@
+deployment-state.json
+*.tmp
+*.key
+*.crt
+
+deployment-events.log
