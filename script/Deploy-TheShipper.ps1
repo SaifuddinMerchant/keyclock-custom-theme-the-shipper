@@ -1,5 +1,7 @@
-# Run: pwsh ./script/Deploy-TheShipper.ps1  (defaults to us-east-1)
-# Or:  pwsh ./script/Deploy-TheShipper.ps1 -Region us-west-2 -AdminUsername admin
+# On Windows, run this in PowerShell 7 to allow scripts for the current session only:
+# Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+# Then run: ./script/Deploy-TheShipper.ps1  (defaults to us-east-1)
+# Or: ./script/Deploy-TheShipper.ps1 -Region us-west-2 -AdminUsername admin
 # Requires configured AWS credentials, AWS CLI v2, OpenSSL, tar, and PowerShell 7+.
 #Requires -Version 7.0
 [CmdletBinding()]

@@ -1,5 +1,7 @@
-# Run: pwsh ./script/Remove-TheShipper.ps1
-# Run with an explicit state path: pwsh ./script/Remove-TheShipper.ps1 -StatePath ./deployment-state.json
+# On Windows, run this in PowerShell 7 to allow scripts for the current session only:
+# Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+# Then run: ./script/Remove-TheShipper.ps1
+# Run with an explicit state path: ./script/Remove-TheShipper.ps1 -StatePath ./deployment-state.json
 # Requires PowerShell 7+ and AWS CLI configured for the deployment account.
 #Requires -Version 7.0
 [CmdletBinding(SupportsShouldProcess)]
