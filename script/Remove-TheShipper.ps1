@@ -35,7 +35,7 @@ $script:failures = [System.Collections.Generic.List[string]]::new()
 # Save cleanup progress after a successful delete or a confirmed missing resource.
 function Invoke-Remove {
     [CmdletBinding(SupportsShouldProcess)]
-    param([string]$Label,[string[]]$Arguments,[string]$StateKey,[switch]$AllowMissing)
+    param([string]$Label,[string[]]$Arguments,[string]$StateKey,[switch]$AllowMissing,[string]$RetryPattern)
     if (!$Arguments -or ($StateKey -and !(Get-Resource $StateKey))) {
         return
     }
@@ -43,9 +43,16 @@ function Invoke-Remove {
         return
     }
     Write-Event 'INFO' "Deleting $Label"
-    $out = & aws @Arguments @regionArguments 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $message = ($out -join ' ')
+    for ($attempt = 1; $attempt -le 12; $attempt++) {
+        $out = & aws @Arguments @regionArguments 2>&1
+        $exitCode = $LASTEXITCODE
+        $message = $out -join ' '
+        if ($exitCode -eq 0 -or !$RetryPattern -or $message -notmatch $RetryPattern -or $attempt -eq 12) {
+            break
+        }
+        Start-Sleep -Seconds 5
+    }
+    if ($exitCode -ne 0) {
         if ($AllowMissing -and $message -match 'NotFound|NotFoundException|NoSuch|does not exist|not exist|InvalidGroup.NotFound|LoadBalancerNotFound|TargetGroupNotFound|ListenerNotFound|ResourceNotFound|CertificateNotFound|EntityAlreadyDeleted|ServiceNotFound') {
             Write-Event 'SUCCESS' "Already absent: $Label"
         } else {
@@ -176,9 +183,12 @@ if (Get-Resource 'albArn') {
     }
 }
 
-Invoke-Remove 'Target group' @('elbv2','delete-target-group','--target-group-arn',(Get-Resource 'targetGroupArn')) 'targetGroupArn' -AllowMissing
+if (!(Get-Resource 'albArn')) {
+    Invoke-Remove 'Target group' @('elbv2','delete-target-group','--target-group-arn',(Get-Resource 'targetGroupArn')) 'targetGroupArn' -AllowMissing
 
-Invoke-Remove 'ACM certificate' @('acm','delete-certificate','--certificate-arn',(Get-Resource 'certificateArn')) 'certificateArn' -AllowMissing
+    # ACM can briefly report the certificate as in use after the ALB is gone.
+    Invoke-Remove 'ACM certificate' @('acm','delete-certificate','--certificate-arn',(Get-Resource 'certificateArn')) 'certificateArn' -AllowMissing -RetryPattern 'ResourceInUseException'
+}
 
 # Remove the task ingress rule that references the load balancer security group.
 if ((Get-Resource 'taskSecurityGroupId') -and (Get-Resource 'albSecurityGroupId') -and $PSCmdlet.ShouldProcess((Get-Resource 'taskSecurityGroupId'),'Revoke ALB-source ingress')) {

@@ -88,5 +88,6 @@ The script uses the original `deployment-state.json` to remove the resources it 
 | `the-shipper` is missing from the theme menu | Check the ECS init logs and confirm that `the-shipper/login/theme.properties` is at the expected path inside the archive. |
 | The hostname responds but the load balancer reports an unhealthy target | Check the ECS service events and the `/ecs/<deployment-id>/keycloak` CloudWatch log group for startup errors. |
 | Cleanup cannot delete a security group or the S3 bucket | Review `deployment-events.log`. Give AWS time to release task network interfaces. If extra objects were added to the bucket, review those before retrying cleanup. |
+| Cleanup reports that the ACM certificate is still in use | Cleanup waits for the ALB to be deleted and retries certificate deletion. If the error persists, check the certificate's **In use by** list in ACM for remaining associations. Keep the state file and rerun cleanup once those associations are gone. |
 
 The archive layout was checked locally. AWS deployment, cleanup, and SAML interoperability still need end-to-end validation.
