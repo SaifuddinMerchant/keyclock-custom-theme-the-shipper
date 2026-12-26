@@ -1,6 +1,13 @@
+# Local deployment state and logs
 deployment-state.json
+deployment-events.log
+
+# Generated deployment files
+the-shipper-theme.tar.gz
+admin-secret.txt
 *.tmp
 *.key
 *.crt
 
-deployment-events.log
+# Local IntelliJ IDEA project metadata
+/.idea/
